@@ -1,0 +1,31 @@
+services:
+  node-web:
+    build: ./web-app
+    container_name: tv-web-service
+    ports:
+     - "8098:3000"
+    networks:
+     - tv-net
+    restart: unless-stopped
+
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: tv-nginx
+    ports:
+     - "80:80"
+    networks:
+     - tv-net
+    restart: unless-stopped
+
+  monitor-client:
+    build: ./client
+    container_name: tv-log-client
+    depends_on:
+     - node-web
+    networks:
+     - tv-net
+    restart: unless-stopped
+
+networks:
+  tv-net:
+    driver: bridge
